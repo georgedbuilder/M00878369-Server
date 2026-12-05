@@ -47,17 +47,25 @@ app.put("/lessons/:id", async function (request, response) {
 });
 
 app.get("/enrolment/:lessonid", async function (request, response) {
-    var lessonId = Number(request.params.lessonid);
-    var orders = await db.collection("order").find({}).toArray();
-    var total = 0;
-    orders.forEach(function (order) {
-        order.lessonIDs.forEach(function (id) {
-            if (id === lessonId) {
-                total++;
-            }
+    try {
+        var lessonId = Number(request.params.lessonid);
+        if (Number.isNaN(lessonId)) {
+            return response.status(400).json({ error: "Lesson id must be a number" });
+        }
+        var orders = await db.collection("order").find({}).toArray();
+        var total = 0;
+        orders.forEach(function (order) {
+            (order.lessonIDs || []).forEach(function (id) {
+                if (id === lessonId) {
+                    total++;
+                }
+            });
         });
-    });
-    response.json({ lessonId: lessonId, enrolment: total });
+        response.json({ lessonId: lessonId, enrolment: total });
+    } catch (err) {
+        console.log("GET /enrolment failed: " + err.message);
+        response.status(500).json({ error: "Could not count enrolment" });
+    }
 });
 
 app.use(function (request, response) {
