@@ -45,10 +45,15 @@ app.post("/orders", async function (request, response) {
 });
 
 app.put("/lessons/:id", async function (request, response) {
-    var query = { _id: new ObjectId(request.params.id) };
-    var updates = { $set: request.body };
-    var result = await db.collection("lesson").updateOne(query, updates);
-    response.json(result);
+    try {
+        var query = { _id: new ObjectId(request.params.id) };
+        var updates = { $set: request.body };
+        var result = await db.collection("lesson").updateOne(query, updates);
+        response.json(result);
+    } catch (err) {
+        console.log("PUT /lessons failed: " + err.message);
+        response.status(500).json({ error: "Could not update lesson" });
+    }
 });
 
 app.get("/enrolment/:lessonid", async function (request, response) {
