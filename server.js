@@ -1,6 +1,8 @@
+require("dotenv").config({ path: "./config.env" });
 var express = require("express");
 var cors = require("cors");
 var path = require("path");
+var { MongoClient, ObjectId } = require("mongodb");
 var app = express();
 
 app.use(cors());
@@ -11,27 +13,59 @@ app.use(function (request, response, next) {
     next();
 });
 
+var uri = process.env.MONGODB_PREFIX + process.env.MONGODB_USERNAME + ":" +
+    process.env.MONGODB_PASSWORD + process.env.MONGODB_URL;
+var client = new MongoClient(uri);
+var db;
+
 var imagePath = path.resolve(__dirname, "images");
 app.use("/images", express.static(imagePath));
 app.use("/images", function (request, response) {
     response.status(404).send("Image not found");
 });
 
-var lessons = [
-    { id: 1001, topic: "Maths", location: "Curepipe", price: 500, space: 5, icon: "fa fa-calculator" },
-    { id: 1002, topic: "Football", location: "Rose Hill", price: 300, space: 5, icon: "fa fa-futbol-o" },
-    { id: 1003, topic: "Music", location: "Port Louis", price: 700, space: 5, icon: "fa fa-music" }
-];
+app.get("/lessons", async function (request, response) {
+    var results = await db.collection("lesson").find({}).toArray();
+    response.json(results);
+});
 
-app.get("/lessons", function (request, response) {
-    response.json(lessons);
+app.post("/orders", async function (request, response) {
+    var result = await db.collection("order").insertOne(request.body);
+    response.json(result);
+});
+
+app.put("/lessons/:id", async function (request, response) {
+    var query = { _id: new ObjectId(request.params.id) };
+    var updates = { $set: request.body };
+    var result = await db.collection("lesson").updateOne(query, updates);
+    response.json(result);
+});
+
+app.get("/enrolment/:lessonid", async function (request, response) {
+    var lessonId = Number(request.params.lessonid);
+    var orders = await db.collection("order").find({}).toArray();
+    var total = 0;
+    orders.forEach(function (order) {
+        order.lessonIDs.forEach(function (id) {
+            if (id === lessonId) {
+                total++;
+            }
+        });
+    });
+    response.json({ lessonId: lessonId, enrolment: total });
 });
 
 app.use(function (request, response) {
     response.status(404).send("Page not found");
 });
 
-var port = process.env.PORT || 3000;
-app.listen(port, function () {
-    console.log("App started on port " + port);
-});
+async function start() {
+    await client.connect();
+    db = client.db("afterschool");
+    console.log("Connected to MongoDB");
+    var port = process.env.PORT || 3000;
+    app.listen(port, function () {
+        console.log("App started on port " + port);
+    });
+}
+start();
