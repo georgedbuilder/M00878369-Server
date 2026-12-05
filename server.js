@@ -35,8 +35,13 @@ app.get("/lessons", async function (request, response) {
 });
 
 app.post("/orders", async function (request, response) {
-    var result = await db.collection("order").insertOne(request.body);
-    response.json(result);
+    try {
+        var result = await db.collection("order").insertOne(request.body);
+        response.json(result);
+    } catch (err) {
+        console.log("POST /orders failed: " + err.message);
+        response.status(500).json({ error: "Could not save order" });
+    }
 });
 
 app.put("/lessons/:id", async function (request, response) {
