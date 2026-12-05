@@ -25,8 +25,13 @@ app.use("/images", function (request, response) {
 });
 
 app.get("/lessons", async function (request, response) {
-    var results = await db.collection("lesson").find({}).toArray();
-    response.json(results);
+    try {
+        var results = await db.collection("lesson").find({}).toArray();
+        response.json(results);
+    } catch (err) {
+        console.log("GET /lessons failed: " + err.message);
+        response.status(500).json({ error: "Could not load lessons" });
+    }
 });
 
 app.post("/orders", async function (request, response) {
