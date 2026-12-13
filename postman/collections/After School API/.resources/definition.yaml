@@ -1,0 +1,5 @@
+$kind: collection
+description: ""
+variables:
+  baseUrl: https://m00878369-server.onrender.com
+  lessonId: ""

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/images/nothing.jpg"
+method: GET
+order: 6000

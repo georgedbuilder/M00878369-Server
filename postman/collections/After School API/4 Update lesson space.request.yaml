@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/lessons/{{lessonId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "space": 3
+    }
+order: 4000
