@@ -36,7 +36,11 @@ app.get("/lessons", async function (request, response) {
 
 app.post("/orders", async function (request, response) {
     try {
-        var result = await db.collection("order").insertOne(request.body);
+        var order = request.body;
+        if (!order.name || !order.phone || !Array.isArray(order.lessonIDs) || order.lessonIDs.length === 0) {
+            return response.status(400).json({ error: "Order needs name, phone and lessonIDs" });
+        }
+        var result = await db.collection("order").insertOne(order);
         response.json(result);
     } catch (err) {
         console.log("POST /orders failed: " + err.message);
